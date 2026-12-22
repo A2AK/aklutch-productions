@@ -30,7 +30,7 @@ function show(n) {
   const frame = roll[index];
   stage.classList.remove('zoom');
   stage.scrollTo(0, 0);
-  viewer.querySelector('.transport p').textContent = `${index+1} / ${roll.length} · ${frame.querySelector('.frame span').textContent}`;
+  viewer.querySelector('.transport p').textContent = `${index+1} / ${roll.length}`;
   photo.hidden = true;
   photo.alt = frame.querySelector('img').alt;
   message.textContent = 'Loading photo…';
