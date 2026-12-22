@@ -1,138 +1,130 @@
-const header = document.querySelector('[data-nav]');
-const toggle = document.querySelector('.nav-toggle');
-const nav = document.querySelector('.nav-links');
-
-window.addEventListener('scroll', () => {
-  header.classList.toggle('is-scrolled', window.scrollY > 8);
+const menu = document.querySelector('.menu');
+const links = document.querySelector('nav');
+function navigation(open) {
+  links.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  menu.textContent = open ? 'Close' : 'Menu';
+}
+menu.hidden = false;
+menu.onclick = () => navigation(!links.classList.contains('open'));
+links.onclick = () => navigation(false);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && links.classList.contains('open')) {
+    navigation(false);
+    menu.focus();
+  }
 });
 
-toggle?.addEventListener('click', () => {
-  const open = nav.classList.toggle('is-open');
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.textContent = open ? 'Close' : 'Menu';
-});
+const viewer = document.querySelector('dialog');
+const stage = viewer.querySelector('.screen');
+const photo = stage.querySelector('img');
+const message = stage.querySelector('span');
+const original = viewer.querySelector('.original');
+const closeButton = viewer.querySelector('.close');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let roll, index, start, revision = 0;
 
-nav?.querySelectorAll('a').forEach((link) => {
-  link.addEventListener('click', () => {
-    nav.classList.remove('is-open');
-    toggle?.setAttribute('aria-expanded', 'false');
-    if (toggle) toggle.textContent = 'Menu';
-  });
-});
-
-const initializeCarousel = (carousel, initialIndex = 0) => {
-  const slides = [...carousel.querySelectorAll('[data-slide]')];
-  const dots = [...carousel.querySelectorAll('[data-carousel-dot]')];
-  const previous = carousel.querySelector('[data-carousel-previous]');
-  const next = carousel.querySelector('[data-carousel-next]');
-  let activeIndex = 0;
-  let pointerStartX = null;
-
-  const showSlide = (requestedIndex) => {
-    activeIndex = (requestedIndex + slides.length) % slides.length;
-
-    slides.forEach((slide, index) => {
-      const isActive = index === activeIndex;
-      slide.classList.toggle('is-active', isActive);
-      slide.setAttribute('aria-hidden', String(!isActive));
-    });
-
-    dots.forEach((dot, index) => {
-      const isActive = index === activeIndex;
-      dot.classList.toggle('is-active', isActive);
-      if (isActive) dot.setAttribute('aria-current', 'true');
-      else dot.removeAttribute('aria-current');
-    });
-  };
-
-  previous?.addEventListener('click', () => showSlide(activeIndex - 1));
-  next?.addEventListener('click', () => showSlide(activeIndex + 1));
-  dots.forEach((dot, index) => dot.addEventListener('click', () => showSlide(index)));
-
-  carousel.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      showSlide(activeIndex - 1);
+function show(n) {
+  const version = ++revision;
+  index = (n + roll.length) % roll.length;
+  const frame = roll[index];
+  stage.classList.remove('zoom');
+  stage.scrollTo(0, 0);
+  viewer.querySelector('.transport p').textContent = `${index+1} / ${roll.length} · ${frame.querySelector('.frame span').textContent}`;
+  photo.hidden = true;
+  photo.alt = frame.querySelector('img').alt;
+  message.textContent = 'Loading photo…';
+  original.href = photo.src = frame.href;
+  photo.decode().then(() => {
+    if (version !== revision) return;
+    photo.hidden = false;
+    message.textContent = '';
+    if (!reduced.matches && photo.animate) {
+      photo.animate([{transform:'scale(.975)',opacity:.6},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
     }
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      showSlide(activeIndex + 1);
-    }
+  }).catch(() => {
+    if (version === revision) message.textContent = 'Photo unavailable. Try Full size or the next photo.';
   });
+}
 
-  carousel.addEventListener('pointerdown', (event) => {
-    pointerStartX = event.clientX;
-  });
-
-  carousel.addEventListener('pointerup', (event) => {
-    if (pointerStartX === null) return;
-    const distance = event.clientX - pointerStartX;
-    pointerStartX = null;
-    if (Math.abs(distance) < 48) return;
-    showSlide(activeIndex + (distance < 0 ? 1 : -1));
-  });
-
-  carousel.addEventListener('pointercancel', () => {
-    pointerStartX = null;
-  });
-
-  showSlide(initialIndex);
-  const api = {
-    getActiveIndex: () => activeIndex,
-    showSlide,
-  };
-  carousel.carouselApi = api;
-  return api;
+viewer.querySelector('.prev').onclick = () => show(index - 1);
+viewer.querySelector('.next').onclick = () => show(index + 1);
+viewer.onkeydown = e => {
+  if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    show(index + (e.key === 'ArrowRight' ? 1 : -1));
+  }
+};
+closeButton.onclick = () => viewer.close();
+viewer.onclose = () => {
+  revision++;
+  start = null;
+  const current = roll[index];
+  current.scrollIntoView({inline:'nearest',block:'nearest',behavior:'instant'});
+  current.focus({preventScroll:true});
 };
 
-document.querySelectorAll('[data-carousel]').forEach((carousel) => {
-  initializeCarousel(carousel);
-});
+// Keep browser pinch zoom available. When enlarged, native scrolling pans the image.
+stage.addEventListener('touchstart', e => {
+  start = e.touches.length === 1 && !stage.classList.contains('zoom') ? e.touches[0] : null;
+},{passive:true});
+stage.addEventListener('touchcancel', () => { start = null; });
+stage.addEventListener('touchend', e => {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.clientX;
+  const dy = e.changedTouches[0].clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.4) show(index + (dx < 0 ? 1 : -1));
+},{passive:true});
+photo.onclick = e => {
+  const area = stage.getBoundingClientRect();
+  const big = stage.classList.toggle('zoom');
+  stage.scrollTo(big ? (e.clientX - area.left) : 0, big ? (e.clientY - area.top) : 0);
+};
 
-document.addEventListener('click', (event) => {
-  const expandButton = event.target.closest('[data-carousel-expand]');
-  if (!expandButton) return;
-
-  const sourceCarousel = expandButton.closest('[data-carousel]');
-  if (!sourceCarousel?.carouselApi) return;
-
-  const dialog = document.createElement('dialog');
-  dialog.className = 'photo-dialog';
-  dialog.setAttribute('aria-label', 'Expanded July show photo carousel');
-
-  const shell = document.createElement('div');
-  shell.className = 'photo-dialog-shell';
-
-  const closeButton = document.createElement('button');
-  closeButton.className = 'photo-dialog-close';
-  closeButton.type = 'button';
-  closeButton.setAttribute('aria-label', 'Close expanded photos');
-  closeButton.textContent = '×';
-
-  const expandedCarousel = sourceCarousel.cloneNode(true);
-  expandedCarousel.classList.remove('event-flyer', 'event-photo');
-  expandedCarousel.classList.add('carousel-expanded');
-  expandedCarousel.setAttribute('aria-label', 'Expanded photos from the July 18 comedy show');
-  expandedCarousel.querySelector('[data-carousel-expand]')?.remove();
-
-  shell.append(expandedCarousel, closeButton);
-  dialog.append(shell);
-  document.body.append(dialog);
-
-  initializeCarousel(expandedCarousel, sourceCarousel.carouselApi.getActiveIndex());
-
-  closeButton.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (dialogEvent) => {
-    if (dialogEvent.target === dialog) dialog.close();
+for (const section of document.querySelectorAll('.roll')) {
+  const strip = section.querySelector('.strip');
+  const frames = [...strip.querySelectorAll('.print')];
+  const prev = section.querySelector('.prev');
+  const next = section.querySelector('.next');
+  section.querySelector('.moves').hidden = false;
+  let active = 0;
+  function sync() {
+    const inset = parseFloat(getComputedStyle(strip).paddingLeft);
+    const distances = frames.map(frame => Math.abs(frame.getBoundingClientRect().left - inset));
+    active = distances.indexOf(Math.min(...distances));
+    frames.forEach((frame,i) => {
+      if (i === active) frame.setAttribute('aria-current','true');
+      else frame.removeAttribute('aria-current');
+    });
+    prev.disabled = strip.scrollLeft < 2;
+    next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+  }
+  function move(n) {
+    const offset = frames[n].getBoundingClientRect().left - parseFloat(getComputedStyle(strip).paddingLeft);
+    strip.scrollBy({left:offset,behavior:reduced.matches ? 'instant' : 'smooth'});
+  }
+  prev.onclick = () => move(Math.max(0,active - 1));
+  next.onclick = () => move(Math.min(frames.length - 1,active + 1));
+  strip.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('resize',sync);
+  sync();
+  frames.forEach((frame,i) => {
+    frame.onkeydown = e => {
+      if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      const target = Math.min(frames.length - 1,Math.max(0,i + (e.key === 'ArrowRight' ? 1 : -1)));
+      frames[target].focus({preventScroll:true});
+      move(target);
+    };
+    frame.onclick = e => {
+      if (!viewer.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      roll = frames;
+      viewer.querySelector('strong').textContent = section.querySelector('h3').textContent;
+      viewer.showModal();
+      closeButton.focus();
+      show(i);
+    };
   });
-  dialog.addEventListener('close', () => {
-    sourceCarousel.carouselApi.showSlide(expandedCarousel.carouselApi.getActiveIndex());
-    expandButton.setAttribute('aria-expanded', 'false');
-    dialog.remove();
-    expandButton.focus();
-  }, { once: true });
-
-  expandButton.setAttribute('aria-expanded', 'true');
-  dialog.showModal();
-  closeButton.focus();
-});
+}
