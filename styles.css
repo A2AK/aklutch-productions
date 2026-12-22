@@ -248,6 +248,76 @@ h3 { font-size: 1.45rem; line-height: 1.04; }
   .principles span { margin-bottom: 12px; }
 }
 
+/* The current show: keep the ticket and let the full poster set its own height. */
+.hero h1 { font-size: clamp(3rem, 7.3vw, 6.75rem); text-wrap: balance; }
+.hero h1 span { display: block; color: var(--gold); }
+.hero-subtitle strong, .current-show strong { color: var(--text); }
+.show-times { font-size: 1.1rem; font-weight: 700; }
+.hero .eyebrow { line-height: 1.5; letter-spacing: .1em; text-wrap: balance; }
+.hero .spotlight-b { right: 21%; }
+@media (min-width: 561px) and (max-width: 1240px) { .hero .ticket-side { right: 0; } }
+@media (max-width: 560px) { .hero .eyebrow span { display: none; } }
+.hero-subtitle { text-wrap: pretty; }
+.ticket-side { max-width: 100%; }
+.ticket-side strong { white-space: normal; text-align: center; line-height: 1.15; }
+.ticket-name-lockup h2 { max-width: 3.1em; }
+.ticket-headshot img { object-position: center; }
+.orb-three { top: 72%; }
+.current-show { grid-template-columns: minmax(290px, .85fr) 1.15fr; gap: clamp(24px,4vw,60px); align-items: center; }
+.current-show .show-poster { min-height: 0; max-height: none; }
+.current-show .show-poster img { aspect-ratio: auto; height: auto; object-fit: contain; }
+.current-show .event-meta { align-items: center; }
+.current-show h3 { font-size: clamp(1.65rem,2.5vw,2.35rem); line-height: 1.12; text-wrap: balance; }
+.current-show p { font-size: 1.06rem; text-wrap: pretty; }
+.current-show .button { gap: .3em; margin: 0; width: auto; }
+.current-show .show-service { font-size: 1rem; margin: 16px 0 0; }
+.past-shows { font-size: clamp(2rem,4vw,3.4rem); margin: 52px 0 12px; }
+.past-november.event-card { min-height: 0; align-items: center; }
+.past-november .event-photo { min-height: 0; }
+.nav-toggle, .nav-links a { min-height: 44px; align-items: center; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .ticket-name-lockup { grid-template-columns: minmax(0, 1fr) 135px; }
+  .ticket-headshot { width: 135px; height: 135px; }
+  .ticket-main h2 { font-size: 2.9rem; }
+}
+@media (max-width: 900px) {
+  .hero { gap: 32px; }
+  .hero-copy { display: contents; }
+  .hero h1 { font-size: clamp(2.65rem, 13.8vw, 5.7rem); }
+  .hero .eyebrow, .hero-subtitle, .show-times, .hero-actions, .hero-stats { margin: 0; }
+  .hero-art { min-height: 580px; }
+  .hero-stats { order: 2; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ticket-main { min-height: 500px; }
+  .ticket-date { margin-top: 80px; }
+  .current-show { grid-template-columns: 1fr; }
+  .current-show .show-poster { max-width: 440px; justify-self: center; }
+  .current-show .event-info { grid-row: 1; }
+}
+@media (max-width: 560px) {
+  .hero { padding-top: 32px; gap: 20px; }
+  .hero-actions { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+  .hero-actions .button { padding: 0 6px; }
+  .hero-art { min-height: 468px; margin-top: 16px; }
+  .ticket-main { min-height: 398px; padding: 20px; }
+  .ticket-side { min-height: 76px; }
+  .ticket-side strong { font-size: clamp(.8rem,3.85vw,1rem); }
+  .ticket-date { margin-top: 63px; }
+  .ticket-main .ticket-venue { max-width: 100%; }
+  .hero-stats div { padding: 12px 8px; }
+  .hero-stats dt { font-size: 1.5rem; }
+  .hero-stats dd { font-size: .81rem; }
+  .current-show, .past-november { padding: 16px; }
+  .current-show .button { width: 100%; }
+  .past-november .button { white-space: normal; }
+  .event-card > * { min-width: 0; }
+}
+@media (max-width: 365px) {
+  .ticket-name-lockup { grid-template-columns: 1fr 100px; gap: 8px; }
+  .ticket-headshot { width: 100px; height: 100px; }
+  .ticket-main h2 { font-size: 2.1rem; }
+  .hero-actions { grid-template-columns: 1fr; }
+}
 @media (prefers-reduced-motion: reduce) {
   .carousel-slide, .carousel-control, .carousel-dots button { transition: none; }
 }

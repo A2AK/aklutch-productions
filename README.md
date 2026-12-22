@@ -19,5 +19,5 @@ Then open <http://localhost:8080> from this folder.
 
 ## Notes
 - Contact CTA currently uses `anson@a2ai.us`.
-- The upcoming event is Josh Adams at HOMES Campus on November 13, 2026: doors 7:30 PM, show 8:00 PM, and $25 tickets linked directly to TixFox, with the host forthcoming.
+- Cam Rowe headlines Sam Hill on January 15, 2027. Ned Rice features, Alana Gonzalez hosts. Doors 7 PM, show 8 PM. [Tickets $25](https://tixfox.co/e/iCxJWqWjUR). The November Josh Adams listing is archived.
 - The July 18 HOMES Campus sellout remains listed as a completed show.
